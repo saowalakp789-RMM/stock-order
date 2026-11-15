@@ -85,7 +85,7 @@
 
   .info-grid{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(3,1fr);
     gap:12px;
   }
   @media (max-width:760px){
@@ -413,6 +413,10 @@
         <input type="text" id="ordererName" placeholder="ชื่อ-นามสกุล">
       </div>
       <div class="field">
+        <label for="ordererEmail">อีเมลผู้สั่ง (รับอีเมลยืนยัน)</label>
+        <input type="email" id="ordererEmail" placeholder="example@gmail.com">
+      </div>
+      <div class="field">
         <label for="orderNote">หมายเหตุเพิ่มเติม</label>
         <input type="text" id="orderNote" placeholder="ระบุหมายเหตุ (ถ้ามี)">
       </div>
@@ -579,12 +583,12 @@
 <script>
 const PRODUCTS = [
   {id:1, name:"หมูทอด (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:320, cat:"หมู"},
-  {id:2, name:"หมูไส้แตก (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:340, cat:"หมู"},
-  {id:3, name:"หมูคลุกฝุ่น (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:360, cat:"หมู"},
+  {id:2, name:"หมูไส้แตก (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:320, cat:"หมู"},
+  {id:3, name:"หมูคลุกฝุ่น (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:340, cat:"หมู"},
   {id:4, name:"หมูฝอยแบบนิ่ม (สำเร็จพร้อมขาย)", detail:"1 ถุง 1 กก.", price:420, cat:"หมู"},
   {id:5, name:"หมูหวาน (สำเร็จพร้อมขาย)", detail:"1 ถุง 1 กก.", price:420, cat:"หมู"},
   {id:6, name:"หมูเค็ม (สำเร็จพร้อมขาย)", detail:"1 ถุง 1 กก.", price:450, cat:"หมู"},
-  {id:7, name:"หมูสามชั้น (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:340, cat:"หมู"},
+  {id:7, name:"หมูสามชั้น (แช่แข็ง ถุงละ 2กก.)", detail:"1 ถุง (2กก./ถุง)", price:360, cat:"หมู"},
   {id:8, name:"ไก่ฝอย (สำเร็จพร้อมขาย)", detail:"1 ถุง 1 กก.", price:400, cat:"ไก่"},
   {id:9, name:"สะโพกไก่ทอด (แช่แข็ง ถุงละ 1 กก.)", detail:"1 ถุง 1 กก.", price:140, cat:"ไก่"},
   {id:10, name:"ปีกไก่ทอด (แช่แข็ง ถุงละ 1 กก.)", detail:"1 ถุง 1 กก.", price:130, cat:"ไก่"},
@@ -593,8 +597,8 @@ const PRODUCTS = [
   {id:13, name:"น้ำพริกปลาร้าผัดสุก 60 กรัม", detail:"1 กระปุก", price:15, cat:"วัตถุดิบ"},
   {id:27, name:"น้ำพริกหมูฝอย 20 กรัม", detail:"1 กระปุก", price:15, cat:"วัตถุดิบ"},
   {id:14, name:"ใบตอง", detail:"1 มัด 10 กก.", price:220, cat:"วัตถุดิบ"},
-  {id:15, name:"ข้าวสารถังเล็ก 15 กก.", detail:"1 ถุง 15 กก.", price:450, cat:"วัตถุดิบ"},
-  {id:16, name:"ข้าวสารกระสอบใหญ่ 45 กก.", detail:"45 กก.", price:1250, cat:"วัตถุดิบ"},
+  {id:15, name:"ข้าวสารถังเล็ก 15 กก.", detail:"1 ถุง 15 กก.", price:550, cat:"วัตถุดิบ"},
+  {id:16, name:"ข้าวสารกระสอบใหญ่ 45 กก.", detail:"45 กก.", price:1400, cat:"วัตถุดิบ"},
   {id:17, name:"ดอกอัญชันแห้ง", detail:"1 ถุง 1 กก.", price:270, cat:"วัตถุดิบ"},
   {id:18, name:"สายคาดเส้นยาว", detail:"1 เซต 100 เส้น", price:100, cat:"บรรจุภัณฑ์"},
   {id:19, name:"กระดาษคาดเล็ก", detail:"1 เซต 500 แผ่น", price:250, cat:"บรรจุภัณฑ์"},
@@ -611,7 +615,7 @@ const PRODUCTS = [
 const STORAGE_KEY = "niao_moo_sai_taek_stock_order_draft";
 
 let state = {
-  meta: { date:"", branch:"", orderer:"", note:"", shipping:0, extraNote:"" },
+  meta: { date:"", branch:"", orderer:"", note:"", shipping:0, extraNote:"", email:"" },
   qty: {},   // id -> quantity
   stock: {}  // id -> stock remaining
 };
@@ -782,6 +786,7 @@ function collectMeta(){
   state.meta.date = document.getElementById('orderDate').value;
   state.meta.branch = document.getElementById('branchName').value;
   state.meta.orderer = document.getElementById('ordererName').value;
+  state.meta.email = document.getElementById('ordererEmail').value.trim();
   state.meta.note = document.getElementById('orderNote').value;
   state.meta.extraNote = document.getElementById('extraNote').value;
 }
@@ -790,6 +795,7 @@ function applyMetaToFields(){
   document.getElementById('orderDate').value = state.meta.date || '';
   document.getElementById('branchName').value = state.meta.branch || '';
   document.getElementById('ordererName').value = state.meta.orderer || '';
+  document.getElementById('ordererEmail').value = state.meta.email || '';
   document.getElementById('orderNote').value = state.meta.note || '';
   document.getElementById('extraNote').value = state.meta.extraNote || '';
 }
@@ -806,7 +812,7 @@ document.getElementById('btnClear').addEventListener('click', ()=>{
   if(!confirm('ต้องการล้างข้อมูลทั้งหมดใช่หรือไม่?')) return;
   state.qty = {};
   state.stock = {};
-  state.meta = { date:'', branch:'', orderer:'', note:'', shipping:0, extraNote:'' };
+  state.meta = { date:'', branch:'', orderer:'', note:'', shipping:0, extraNote:'', email:'' };
   applyMetaToFields();
   buildTable();
   renderSummary();
@@ -1007,6 +1013,11 @@ document.getElementById('btnSubmitSheet').addEventListener('click', async ()=>{
     showToast('กรุณากรอกชื่อสาขาก่อนส่งคำสั่งซื้อ');
     return;
   }
+  if(!state.meta.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.meta.email)){
+    showToast('กรุณากรอกอีเมลผู้สั่งให้ถูกต้อง เพื่อรับอีเมลยืนยัน');
+    document.getElementById('ordererEmail').focus();
+    return;
+  }
 
   const subtotal = rows.reduce((sum,p)=> sum + (getQty(p.id) * p.price), 0);
   const shipping = state.meta.shipping || 0;
@@ -1016,6 +1027,7 @@ document.getElementById('btnSubmitSheet').addEventListener('click', async ()=>{
     orderer: state.meta.orderer,
     note: state.meta.note,
     extraNote: state.meta.extraNote || '',
+    email: state.meta.email || '',
     shipping: shipping,
     grandTotal: subtotal + shipping,
     items: rows.map(p => ({
@@ -1082,7 +1094,7 @@ function init(){
   renderSummary();
 
   // persist meta changes live (not auto-saved to storage, only kept in memory until "บันทึกแบบร่าง")
-  ['orderDate','branchName','ordererName','orderNote','extraNote'].forEach(id=>{
+  ['orderDate','branchName','ordererName','ordererEmail','orderNote','extraNote'].forEach(id=>{
     document.getElementById(id).addEventListener('input', collectMeta);
   });
 }
